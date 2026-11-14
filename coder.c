@@ -14,6 +14,10 @@ enum Choice{
     isdecode
 };
 
+/*struct DictN{
+    char key;
+    unsigned short val;
+};*/
 
 typedef struct NodeTree{
     char data;
@@ -89,7 +93,7 @@ enum Choice arghandler(int argc, char const *argv[]){
         }
         else if (strcmp(argv[i],"--save")==0){
             next=true;
-            Write = fopen(argv[i+1],"wb");
+            Write = fopen(argv[i+1],"w+b");
         }
     }
     if(Read==NULL || Write==NULL){perror("file not exist");}
@@ -139,6 +143,8 @@ void encode(){
     }
     /**/
     BinTree *ntree = balancell2tree(uniq);
+    /*struct DictN *dict[] = ntree2dict(ntree);*/ /*im do this later*/
+
 }
 
 int main(int argc, char const *argv[])

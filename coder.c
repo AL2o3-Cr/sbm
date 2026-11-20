@@ -14,10 +14,12 @@ enum Choice{
     isdecode
 };
 
-/*struct DictN{
-    char key;
-    unsigned short val;
+/*struct InEncFile{
+    unsigned short count;
+    char symbol;
 };*/
+
+
 
 typedef struct NodeTree{
     char data;
@@ -93,7 +95,7 @@ enum Choice arghandler(int argc, char const *argv[]){
         }
         else if (strcmp(argv[i],"--save")==0){
             next=true;
-            Write = fopen(argv[i+1],"w+b");
+            Write = fopen(argv[i+1],"a+b");
         }
     }
     if(Read==NULL || Write==NULL){perror("file not exist");}
@@ -126,6 +128,16 @@ BinTree* balancell2tree(LList *ll){
     BinTree *fin=mergetreeWithVRoot((*nodes)[0],(*nodes)[1]);
     return fin;
 }
+void uniqwrite2encf(size_t size, LList *lhead){
+    fwrite(size * 5,sizeof(size),1,Write);
+    LList *work =lhead;
+    while(work->isnend){
+        fwrite(work->data,1,1,Write);
+        fwrite(work->times,4,1,Write);
+        work=work->next;
+    }
+    return;
+}
 
 void decode(){
     return;
@@ -141,9 +153,9 @@ void encode(){
         llat(indexofll(work,uniq),uniq)->times++;
         i++;
     }
-    /**/
+    size_t uniqsize=llsize(uniq);
     BinTree *ntree = balancell2tree(uniq);
-    /*struct DictN *dict[] = ntree2dict(ntree);*/ /*im do this later*/
+    uniqwrite2encf(uniqsize, uniq);
 
 }
 

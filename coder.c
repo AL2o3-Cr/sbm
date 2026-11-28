@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "llistf.h"
+#include "structsnfuncs.h"
 
 bool force = false;
 FILE * Read = NULL;
@@ -13,59 +13,15 @@ enum Choice{
     isencode,
     isdecode
 };
+/*enum IterWay{prev,next,zero};
 
-/*struct InEncFile{
-    unsigned short count;
-    char symbol;
+struct _iterator{
+    void* zero;
+    void* cur;
+    void* next;
+    void* prev;
+    enum IterWay way;
 };*/
-
-
-
-typedef struct NodeTree{
-    char data;
-    bool isvoidroot;
-    struct NodeTree * left;
-    struct NodeTree * right;
-} BinTree;
-
-BinTree* crtree(char d){
-    BinTree* newn = (BinTree*)malloc(sizeof(BinTree));
-    newn->data=d;
-    newn->isvoidroot=false;
-    newn->left=newn->right=NULL;
-    return newn;
-}
-BinTree* crtreeVoidroot(){
-    BinTree *newn = (BinTree*)malloc(sizeof(BinTree));
-    newn->isvoidroot=true;
-    newn->left=newn->right=NULL;
-    return newn;
-}
-BinTree* mergetreeWithVRoot(BinTree *left,BinTree *right){
-    BinTree *newn = crtreeVoidroot();
-    newn->left=left; newn->right=right;
-    return newn;
-}
-int countvrootinarr(int size,BinTree *(ptrs)[]){
-    int j=0;
-    for(int i=0;i<size;i++){
-        if(ptrs[i]->isvoidroot){
-            j++;
-        }
-    }
-    return j;
-}
-int excludefromArrByisvoidroot(BinTree *(**arr)[],int size){
-    BinTree *(*newarr)[countvrootinarr(size,(**arr))]; (*newarr)[0]=(**arr)[0];
-    int j=1;
-    for(int i=1;i<size;i++){
-        if((**arr)[i]->isvoidroot){
-            (*newarr)[j++] = (**arr)[i];
-        }
-    }
-    (*arr)=newarr;
-    return j;
-}
 
 enum Choice arghandler(int argc, char const *argv[]){
     bool next=false;
@@ -132,8 +88,8 @@ void uniqwrite2encf(size_t size, LList *lhead){
     fwrite(size * 5,sizeof(size),1,Write);
     LList *work =lhead;
     while(work->isnend){
-        fwrite(work->data,1,1,Write);
-        fwrite(work->times,4,1,Write);
+        fwrite(((struct _symbol*)(work->data))->sym,1,1,Write);
+        fwrite(((struct _symbol*)(work->data))->times,4,1,Write);
         work=work->next;
     }
     return;
@@ -150,7 +106,7 @@ void encode(){
     while (fseek(Read,i,SEEK_SET) == 0){
         fread(&work,sizeof(work),1,Read);
         if(! includell(work,uniq)){lladd(work,uniq);}
-        llat(indexofll(work,uniq),uniq)->times++;
+        ((struct _symbol*)(llat(indexofll(work,uniq),uniq)->data))->times++;
         i++;
     }
     size_t uniqsize=llsize(uniq);

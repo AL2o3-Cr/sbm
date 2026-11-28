@@ -1,28 +1,32 @@
 #include <stdlib.h>
-#include "LList.h"
-#include "llistf.h"
+#include "structsnfuncs.h"
 
-
+struct _symbol* crsymb(char s){
+    struct _symbol* sym = (struct _symbol*)malloc(sizeof(struct _symbol));
+    sym->sym = s;
+    sym->times=0;
+    return sym;
+}
 LList* crllvoid(){
     LList * newn = (LList*)malloc(sizeof(LList));
     newn->isnend=false;
     newn->next = newn;
     return newn;
 }
-LList* crll(char d){
+LList* crllsym(char d){
     LList * newn = (LList*)malloc(sizeof(LList));
     newn->isnend=true;
-    newn->data = d;
+    newn->data = crsymb(d);
     newn->next=crllvoid();
     newn->next->next=newn;
     return newn;
 }
-LList* lladd(char d, LList *lhead){
+LList* lladdsym(char d, LList *lhead){
     LList *work=lhead;
     while(work->isnend){
         work=work->next;
     }
-    work->data = d;
+    work->data = crsymb(d);
     work->isnend=true;
     work->next=crllvoid();
     work->next->next=lhead;
@@ -44,11 +48,11 @@ int llsize(LList *lhead){
     }
     return count;
 }
-int indexofll(char d, LList *lhead){
+int indexofllsym(char d, LList *lhead){
     LList *work=lhead;
     int count =0;
     while(work->isnend){
-        if(work->data==d){
+        if(((struct _symbol*)(work->data))->sym==d){
             return count;
         }
         work=work->next;
@@ -56,7 +60,7 @@ int indexofll(char d, LList *lhead){
     }
     return -1;
 }
-bool includell(char d, LList *lhead){
+bool includellsym(char d, LList *lhead){
     if(indexofll(d,lhead) != -1){return true;}
     return false;
 }
@@ -81,16 +85,17 @@ LList* llremoveAt(int i, LList *lhead){
     }
     LList *tofree=work->next;
     work->next = work->next->next;
+    free(tofree->data);
     free(tofree);
     return out;
 }
 LList* copyll(LList *from){
     LList *workf=from;
-    LList *to = crll(workf->data);
-    to->times=workf->times;
+    LList *to = crll(((struct _symbol*)(workf->data))->sym);
+    ((struct _symbol*)(to->data))->times=((struct _symbol*)(workf->data))->times;
     workf=workf->next;
     while(workf->isnend){
-        lladd(workf->data,to)->times=workf->times;
+        ((struct _symbol*)(lladdsym(((struct _symbol*)(workf->data))->sym,to)))->times=((struct _symbol*)(workf->data))->times;
         workf=workf->next;
     }
     return to;
@@ -103,17 +108,17 @@ int ll2arr(LList *lhead, char (*result)[]){
         work=work->next; i++;
     }
 }
-LList* mintimes(LList *lhead){
+LList* minsymtimes(LList *lhead){
     LList *min =lhead;
     for(LList *el=lhead;el->isnend;el=el->next){
-        if(el->times < min->times){min=el;}
+        if(((struct _symbol*)(el->data))->times < ((struct _symbol*)(min))->times){min=el;}
     }
     return min;
 }
-LList* maxtimes(LList *lhead){
+LList* maxsymtimes(LList *lhead){
     LList *max =lhead;
     for(LList *el=lhead;el->isnend;el=el->next){
-        if(el->times > max->times){max=el;}
+        if(((struct _symbol*)(el->data))->times > ((struct _symbol*)(max))->times){max=el;}
     }
     return max;
 }
@@ -123,7 +128,7 @@ LList* balancellmax2minCopy(LList *lhead){
     LList *max;
     for(int i=0;i<llsize(lhead);i++){
         max=maxtimes(copyin);
-        lladd(max->data,llout)->times=max->times;
+        ((struct _symbol*)(lladdsym(((struct _symbol*)(max->data)),llout)->data))->times=((struct _symbol*)(max->data))->times;
         copyin =llremoveAt(indexofll(max->data,copyin),copyin);
     }
     return llout;
@@ -140,4 +145,42 @@ LList* llreverse(LList *lhead){
     }
     ptrs[0]->next = end;
     return ptrs[size-1];
+}
+BinTree* crtree(char d){
+    BinTree* newn = (BinTree*)malloc(sizeof(BinTree));
+    newn->data=d;
+    newn->isvoidroot=false;
+    newn->left=newn->right=NULL;
+    return newn;
+}
+BinTree* crtreeVoidroot(){
+    BinTree *newn = (BinTree*)malloc(sizeof(BinTree));
+    newn->isvoidroot=true;
+    newn->left=newn->right=NULL;
+    return newn;
+}
+BinTree* mergetreeWithVRoot(BinTree *left,BinTree *right){
+    BinTree *newn = crtreeVoidroot();
+    newn->left=left; newn->right=right;
+    return newn;
+}
+int countvrootinarr(int size,BinTree *(ptrs)[]){
+    int j=0;
+    for(int i=0;i<size;i++){
+        if(ptrs[i]->isvoidroot){
+            j++;
+        }
+    }
+    return j;
+}
+int excludefromArrByisvoidroot(BinTree *(**arr)[],int size){
+    BinTree *(*newarr)[countvrootinarr(size,(**arr))]; (*newarr)[0]=(**arr)[0];
+    int j=1;
+    for(int i=1;i<size;i++){
+        if((**arr)[i]->isvoidroot){
+            (*newarr)[j++] = (**arr)[i];
+        }
+    }
+    (*arr)=newarr;
+    return j;
 }

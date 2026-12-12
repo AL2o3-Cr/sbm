@@ -3,7 +3,7 @@
 
 struct _symbol{
     char sym;
-    int times;
+    unsigned int times;
 };
 typedef struct _BinTreeN{
     char data;
@@ -16,8 +16,14 @@ typedef struct _LListN{
     bool isnend;
     struct _LListN * next;
 } LList;
+struct EncodedFile{
+    struct _symbol dict[256];
+    long long endbit;
+    unsigned char encoded[];
+};
 
 
+LList* dict2ll(struct _symbol dict[256]);
 LList* crllvoid();
 LList* crllsym(char d);
 LList* lladdsym(char d, LList *lhead);
@@ -27,11 +33,9 @@ int indexofllsym(char d, LList *lhead);
 bool includellsym(char d, LList *lhead);
 LList* llremoveAt(int i, LList *lhead);
 LList* copyllsymb(LList *from);
-int ll2arr(LList *lhead, char (*result)[]);
 LList* minsymtimes(LList *lhead);
 LList* maxsymtimes(LList *lhead);
 LList* balancellmax2minCopy(LList *lhead);
-LList* llreverse(LList *lhead);
 
 BinTree* crtree(char d);
 BinTree* crtreeVoidroot();

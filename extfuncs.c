@@ -89,7 +89,7 @@ LList* llremoveAt(int i, LList *lhead){
     free(tofree);
     return out;
 }
-LList* copyll(LList *from){
+LList* copyllsymb(LList *from){
     LList *workf=from;
     LList *to = crll(((struct _symbol*)(workf->data))->sym);
     ((struct _symbol*)(to->data))->times=((struct _symbol*)(workf->data))->times;
@@ -99,14 +99,6 @@ LList* copyll(LList *from){
         workf=workf->next;
     }
     return to;
-}
-int ll2arr(LList *lhead, char (*result)[]){
-    LList *work=lhead;
-    int i=0;
-    while(work->isnend){
-        (*result)[i]=work->data;
-        work=work->next; i++;
-    }
 }
 LList* minsymtimes(LList *lhead){
     LList *min =lhead;
@@ -123,7 +115,7 @@ LList* maxsymtimes(LList *lhead){
     return max;
 }
 LList* balancellmax2minCopy(LList *lhead){
-    LList *copyin =copyll(lhead);
+    LList *copyin =copyllsymb(lhead);
     LList *llout =crllvoid();
     LList *max;
     for(int i=0;i<llsize(lhead);i++){
@@ -132,19 +124,6 @@ LList* balancellmax2minCopy(LList *lhead){
         copyin =llremoveAt(indexofll(max->data,copyin),copyin);
     }
     return llout;
-}
-LList* llreverse(LList *lhead){
-    int size = llsize(lhead);
-    LList *ptrs[size];
-    LList *end = ptrs[size-1]->next;
-    for (int i = 0; i < size; i++){
-        ptrs[i] = llat(i,lhead);
-    }
-    for(int i=size-1;i>=0;i--){
-        ptrs[i]->next->next=ptrs[i];
-    }
-    ptrs[0]->next = end;
-    return ptrs[size-1];
 }
 BinTree* crtree(char d){
     BinTree* newn = (BinTree*)malloc(sizeof(BinTree));
@@ -183,4 +162,13 @@ int excludefromArrByisvoidroot(BinTree *(**arr)[],int size){
     }
     (*arr)=newarr;
     return j;
+}
+LList* dict2ll(struct _symbol dict[256]){
+    LList* ll = crllvoid();
+    for (unsigned char i = 0; i < 256; i++){
+        if(dict[i].times != 0){
+            ((struct _symbol*)(lladdsym(dict[i].sym,ll)->data))->times=dict[i].times;
+        }
+    }
+    return ll;
 }

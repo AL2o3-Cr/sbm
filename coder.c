@@ -13,6 +13,7 @@ enum Choice{
     isencode,
     isdecode
 };
+enum Choice choice;
 /*enum IterWay{prev,next,zero};
 
 struct _iterator{
@@ -84,50 +85,36 @@ BinTree* balancell2tree(LList *ll){
     BinTree *fin=mergetreeWithVRoot((*nodes)[0],(*nodes)[1]);
     return fin;
 }
-void uniqwrite2encf(size_t size, LList *lhead){
-    fwrite(size * 5,sizeof(size),1,Write);
-    LList *work =lhead;
-    while(work->isnend){
-        fwrite(((struct _symbol*)(work->data))->sym,1,1,Write);
-        fwrite(((struct _symbol*)(work->data))->times,4,1,Write);
-        work=work->next;
-    }
-    return;
-}
 
-void decode(){
-    return;
-}
-
-void encode(){
-    LList *uniq = crllvoid();
-    int i = 0;
-    char work;
-    while (fseek(Read,i,SEEK_SET) == 0){
-        fread(&work,sizeof(work),1,Read);
-        if(! includell(work,uniq)){lladd(work,uniq);}
-        ((struct _symbol*)(llat(indexofll(work,uniq),uniq)->data))->times++;
-        i++;
-    }
-    size_t uniqsize=llsize(uniq);
-    BinTree *ntree = balancell2tree(uniq);
-    uniqwrite2encf(uniqsize, uniq);
-
-}
-
-int main(int argc, char const *argv[])
-{
-    switch(arghandler(argc,argv)){
+void readdict(struct _symbol (*dict)[256]){
+    switch(choice){
         case isencode:
-            encode();
+            for (unsigned char i = 0; i < 256; i++){(*dict)[i].sym=i;(*dict)[i].times=0;}
+            for (char work = 0; fseek(Read,1,SEEK_CUR)==0;){
+                fread(work,1,1,Read);
+                (*dict)[work].times++;
+            }
             break;
         case isdecode:
-            decode();
+            fseek(Read,0,SEEK_SET);
+            fread(dict,sizeof(struct _symbol),256,Read);
             break;
         default:
             break;
     }
+    return;
+}
 
+void work(){
+    struct _symbol dict[256];
+    readdict(&dict);
+    BinTree *ntree = balancell2tree(dict2ll(dict));
+}
+
+int main(int argc, char const *argv[])
+{
+    choice = arghandler(argc,argv);
+    work();
     return 0;
 }
 

@@ -1,6 +1,10 @@
 #ifndef LLISTF_H
 #define LLISTF_H
 
+enum Choice{
+    isencode,
+    isdecode
+};
 struct _symbol{
     char sym;
     unsigned int times;
@@ -16,14 +20,29 @@ typedef struct _LListN{
     bool isnend;
     struct _LListN * next;
 } LList;
-struct EncodedFile{
-    struct _symbol dict[256];
+struct _rawbits{
     long long endbit;
     unsigned char encoded[];
 };
+struct EncodedFile{
+    struct _symbol score[256];
+    long long endbit;
+    unsigned char encoded[];
+};
+struct _keyvalue{
+    char key;
+    struct _rawbits* value;
+};
+struct Dict{
+    unsigned char keys;
+    struct _keyvalue pairs[];
+};
+//struct _bitTicker{bool isfine; char byte;};
 
+int Dropall();
 
-LList* dict2ll(struct _symbol dict[256]);
+void scorecopy(struct _symbol a[256],struct _symbol (*to)[256]);
+LList* score2ll(struct _symbol score[256]);
 LList* crllvoid();
 LList* crllsym(char d);
 LList* lladdsym(char d, LList *lhead);

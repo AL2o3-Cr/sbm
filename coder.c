@@ -9,20 +9,8 @@ FILE * Write = NULL;
 int a;
 const char help[]="*add*";
 
-enum Choice{
-    isencode,
-    isdecode
-};
 enum Choice choice;
-/*enum IterWay{prev,next,zero};
-
-struct _iterator{
-    void* zero;
-    void* cur;
-    void* next;
-    void* prev;
-    enum IterWay way;
-};*/
+struct _symbol score[256];
 
 enum Choice arghandler(int argc, char const *argv[]){
     bool next=false;
@@ -86,29 +74,61 @@ BinTree* balancell2tree(LList *ll){
     return fin;
 }
 
-void readdict(struct _symbol (*dict)[256]){
+void readscore(){
     switch(choice){
         case isencode:
-            for (unsigned char i = 0; i < 256; i++){(*dict)[i].sym=i;(*dict)[i].times=0;}
+            for (unsigned char i = 0; i < 256; i++){score[i].sym=i;score[i].times=0;}
             for (char work = 0; fseek(Read,1,SEEK_CUR)==0;){
                 fread(work,1,1,Read);
-                (*dict)[work].times++;
+                score[work].times++;
             }
             break;
         case isdecode:
             fseek(Read,0,SEEK_SET);
-            fread(dict,sizeof(struct _symbol),256,Read);
+            fread(&score,sizeof(struct _symbol),256,Read);
             break;
         default:
             break;
     }
     return;
 }
+struct Dict dictcr(){}
+/*struct _bitTicker bitTicker(bool bit){
+    static char byte = 0;
+    static char tick = 1;
+    byte = (byte<<1) | bit;
+    struct _bitTicker ret = {false,byte};
+    if((++tick)>7){
+        tick=1;
+        byte=0;
+        ret.isfine=true;
+    }
+    return ret;
+}*/
+void dictuse(struct EncodedFile* encf, struct Dict dict){
+    fseek(Read,0,SEEK_SET);
+    for(char work=0;fseek(Read,1,SEEK_CUR);fread(&work,1,1,Read)){
+        
+    }
+}
 
 void work(){
-    struct _symbol dict[256];
-    readdict(&dict);
-    BinTree *ntree = balancell2tree(dict2ll(dict));
+    readscore();
+    BinTree *ntree = balancell2tree(score2ll(score));
+    struct Dict dict = dictcr();
+    struct EncodedFile *encf = (struct EncodedFile*)malloc(sizeof(struct EncodedFile));
+    scorecopy(score,&(encf->score));
+    switch (choice){
+    case isdecode:
+        /* code */
+        break;
+    case isencode:
+        dictuse(encf,dict);
+        
+        break;
+    default:
+        break;
+    }
 }
 
 int main(int argc, char const *argv[])

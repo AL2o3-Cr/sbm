@@ -1,16 +1,49 @@
 #include <stdlib.h>
 #include "structsnfuncs.h"
 
+/*struct _drop{size_t size; void* addrs[];};
+struct _drop* droppercr(){
+    struct _drop* dropper = (struct _drop*)malloc(sizeof(size_t)+ 1024*sizeof(void*));
+    dropper->size=1024;
+    for (size_t i = 1; i < dropper->size; i++){dropper->addrs[i]=NULL;}
+    dropper->addrs[0]=dropper;
+    return dropper;
+}
+struct _drop* toDrop;
+int Dropall(){
+    for (size_t i = 1; i < toDrop.size; i++){
+        if(toDrop.addrs[i] != NULL) free(toDrop.addrs[i]);
+    }
+    return 0;
+}
+void addtodrop(void* ptr){
+    toDrop = droppercr();
+    static size_t di=0;
+    if(di>toDrop.size){}
+    else{
+        toDrop.addrs[di]=ptr;
+        di++;
+    }
+}*/
+void scorecopy(struct _symbol a[256],struct _symbol (*to)[256]){
+    for (size_t i = 0; i < 256; i++){
+        (*to)[i]=a[i];
+    }
+    return;
+}
+
 struct _symbol* crsymb(char s){
     struct _symbol* sym = (struct _symbol*)malloc(sizeof(struct _symbol));
     sym->sym = s;
     sym->times=0;
+    //addtodrop(s);
     return sym;
 }
 LList* crllvoid(){
     LList * newn = (LList*)malloc(sizeof(LList));
     newn->isnend=false;
     newn->next = newn;
+    //addtodrop(newn);
     return newn;
 }
 LList* crllsym(char d){
@@ -19,6 +52,7 @@ LList* crllsym(char d){
     newn->data = crsymb(d);
     newn->next=crllvoid();
     newn->next->next=newn;
+    //addtodrop(newn);
     return newn;
 }
 LList* lladdsym(char d, LList *lhead){
@@ -130,12 +164,14 @@ BinTree* crtree(char d){
     newn->data=d;
     newn->isvoidroot=false;
     newn->left=newn->right=NULL;
+    //addtodrop(newn);
     return newn;
 }
 BinTree* crtreeVoidroot(){
     BinTree *newn = (BinTree*)malloc(sizeof(BinTree));
     newn->isvoidroot=true;
     newn->left=newn->right=NULL;
+    //addtodrop(newn);
     return newn;
 }
 BinTree* mergetreeWithVRoot(BinTree *left,BinTree *right){
@@ -163,11 +199,11 @@ int excludefromArrByisvoidroot(BinTree *(**arr)[],int size){
     (*arr)=newarr;
     return j;
 }
-LList* dict2ll(struct _symbol dict[256]){
+LList* score2ll(struct _symbol score[256]){
     LList* ll = crllvoid();
     for (unsigned char i = 0; i < 256; i++){
-        if(dict[i].times != 0){
-            ((struct _symbol*)(lladdsym(dict[i].sym,ll)->data))->times=dict[i].times;
+        if(score[i].times != 0){
+            ((struct _symbol*)(lladdsym(score[i].sym,ll)->data))->times=score[i].times;
         }
     }
     return ll;
